@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.db.models import Avg, Count
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
@@ -17,7 +18,22 @@ def product_list(request, category_slug=None):
     return render(request, "products.html", {"categories": categories, "products": products})
 
 
-def product_detail(request, category_slug, pk):
+def product_detail(
+    request: HttpRequest,
+    category_slug: str,
+    pk: int,
+) -> HttpResponse:
+    """Display a product and process submitted reviews.
+
+    Args:
+        request: The incoming HTTP request.
+        category_slug: URL slug of the product category.
+        pk: Primary key of the requested product.
+
+    Returns:
+        The rendered product detail response.
+    """
+
     product = get_object_or_404(
         Product.objects.select_related("category").annotate(
             avg_rating=Avg("comments__rating"), total_ratings=Count("comments")
@@ -76,3 +92,8 @@ def product_detail(request, category_slug, pk):
         "product.html",
         {"product": product, "comments": comments, "related_products": related_products, "form": form},
     )
+
+
+def __str__(self) -> str:
+    """Return the tag name as its readable representation."""
+    return self.name
