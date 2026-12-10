@@ -1,11 +1,11 @@
 asgiref==3.11.1
 Django==6.0.2
-gunicorn==25.0.1
+# gunicorn==25.0.1
 # uncomment the following line if
 # you want to use waitress over gunicorn
-# waitress==3.0.2
+waitress==3.0.2
 packaging==26.0
-pillow==12.1.0
+pillow==13.0.0
 setuptools==80.10.2
 sqlparse==0.5.5
 python-dotenv==1.2.1

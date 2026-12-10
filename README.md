@@ -6,34 +6,110 @@ The project was developed for educational purposes only and therefore has no cla
 > [!NOTE]
 > This project assumes you already know the python programming language
 
+## Table of Contents
+
+- [Prerequisites](#prerequisites)
+- [Quickstart](#quickstart)
+- [Technology Stack](#technology-stack)
+- [Available Features](#available-features)
+- [Project Structure](#project-structure)
+- [Usage](#usage)
+- [Testing](#testing)
+- [Continuous Integration](#continuous-integration)
+- [Running with a WSGI Server](#running-with-a-wsgi-server)
+- [Seeding the application with data](#seeding-the-application-with-data)
+- [Containerization](#containerization)
+
+## Technology Stack
+
+| Area | Technology |
+| --- | --- |
+| Language | Python 3.12 |
+| Web framework | Django 6.0.2 |
+| Database | SQLite |
+| Templates | Django Template Language |
+| Authentication | Django authentication system |
+| Static files | Django and WhiteNoise |
+| Image handling | Pillow |
+| Environment variables | python-dotenv |
+| Testing | Django test runner and coverage |
+| Code quality | flake8, Black, and isort |
+| WSGI servers | Waitress and optional Gunicorn |
+| Containerization | Docker |
+| CI | GitHub Actions |
+
+## Available Features
+
+- Product lists with category filtering
+- Product detail pages with descriptions and images
+- Product tags with an empty-state message
+- Average ratings and rating counts
+- Authenticated and guest comments
+- Related products
+- User registration, login, and logout
+- Django administration for categories, products, tags, and comments
+- Database seeding for demonstration data
+
 ## Prerequisites
 
-In order to seamlessly interact with the repository and the software it contains you need to following tools preinstalled:
+To work with this repository, install:
 
-- Python Interpreter
-- OCI-Compliant Container Engine (e.g. podman, docker, etc.)
-- Editor/IDE of your choice (VSC, PyCharm, etc.)
+- Python 3.12 or newer
+- Git
+- An editor or IDE of your choice
+- Optionally, an OCI-compliant container engine such as Docker or Podman
 
 ## Quickstart
 
-In order to quickly get started with the project follow these steps:
+1. Clone the repository and enter the project directory:
 
-1. clone the repository
-1. nagivate to the repository
-1. (optional) create a virtual environment with `python -m venv my-venv`
-    1. activate the virtual environment:
-        - on Windows run: `my-venv/Scripts/activate`
-        - on MacOS/Linux run: `source my-venv/bin/activate`
-1. install the project dependencies with `pip install -r requirements.txt`
-1. configure required application environment variables
-    - `cp example.env .env`
-1. go to the `src` directory via `cd src`
-1. prepare the database (create and apply migrations)
-    1. `python manage.py makemigrations`
-    1. `python manage.py migrate`
-1. start the application with `python manage.py runserver`
-1. verify the application is running by visiting `localhost:8000`
-1. (optional) create a superuser by running: `python manage.py createsuperuser`
+   ```bash
+   git clone <repository-url>
+   cd baby-tools-world
+   ```
+
+1. Optionally create and activate a virtual environment:
+
+   ```bash
+   python -m venv my-venv
+   ```
+
+   - Windows: `my-venv\Scripts\activate`
+   - macOS/Linux: `source my-venv/bin/activate`
+
+1. Install the dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+1. Create the application environment file:
+
+   ```bash
+   # Windows PowerShell
+   Copy-Item example.env src\.env
+
+   # macOS/Linux
+   cp example.env src/.env
+   ```
+
+1. Go to the Django project directory and prepare the database:
+
+   ```bash
+   cd src
+   python manage.py makemigrations
+   python manage.py migrate
+   ```
+
+1. Start the development server:
+
+   ```bash
+   python manage.py runserver
+   ```
+
+1. Open `http://127.0.0.1:8000` in your browser.
+
+To access the Django admin, create an administrator account with `python manage.py createsuperuser`.
 
 ## Project Structure
 
@@ -51,20 +127,61 @@ The project is modularized into several apps:
 
 Each app has its own `models.py`, `views.py`, `urls.py`, and `admin.py` files to encapsulate its functionality.
 
+### Product Tags
+
+Products can be assigned one or more tags through the Django model `Product.tags`.
+The relationship uses Django's `ManyToManyField`, so a tag can be connected to multiple products and a product can have multiple tags.
+
+Tags are included on the product detail page below the rating summary.
+When tags are assigned, the page renders each tag name as a badge.
+When no tags are assigned, it displays `no tags available`.
+
+Tags can be created and assigned in the Django admin.
+The product admin also provides a filter for the `tags` field.
+
+### Review Submission
+
+The product detail page calculates and displays the average rating and the number of submitted comments.
+Authenticated users can update their existing comment and rating for a product.
+Guest users can submit a comment with a name and email address.
+
+After a successful submission, the view redirects with the `submitted=1` query parameter.
+This prevents the existing review of an authenticated user from being used as initial form data after the submission and leaves the rating and comment fields empty.
+
+### Migrations
+
+The tag functionality required model changes in `src/products/models.py`.
+The corresponding database migrations are stored in `src/products/migrations/`.
+
+After changing the models, create migrations and apply them with:
+
+```bash
+cd src
+python manage.py makemigrations
+python manage.py migrate
+```
+
+Migration files should be committed together with the model changes.
+Use `python manage.py makemigrations --check` to verify that no model changes are missing migrations.
+
 ## Usage
 
 In this section you can read about the project a bit more in detail.
 
 ### Configuration
 
-To configure the project, follow these steps:
+The application reads environment variables from `src/.env` when Django commands are run from `src`.
+This file is optional for local development, but you can copy `example.env` and adjust it to your environment:
 
-1. Copy the example environment file to the `src` directory: `cp example.env src/.env`.
-    - the file needs to be stored next to the manage.py file in order to function properly.
-    Other locations might also work but there is no guarantuee, and in last consequence you will need to update to project correspondingly.
-2. Open your `src/.env` and set the required environment variables:
-    - `ALLOWED_HOSTS`: provide a list of comma-separated values for the allowed host configuration => Defaults to `'localhost, 127.0.0.1, 0.0.0.0'`
-    - `DEBUG`: Set to `True` for development or `False` for production. Defaults to `True`
+```bash
+cp example.env src/.env
+```
+
+Available variables:
+
+- `ALLOWED_HOSTS`: Comma-separated host names accepted by Django. The default is `localhost,127.0.0.1,0.0.0.0`.
+- `DEBUG`: Set to `true` for development or `false` for production. The default is `true`.
+- `AUTHOR`: Optional name shown in the application's footer.
 
 ### Running the linting tools
 
@@ -119,6 +236,16 @@ To run the tests with the `django testrunner` you can use the following command:
 
 For more information about testing, refer to the testing documentation in this repository, see [testing documentation](./docs/testing.md)
 
+### Continuous Integration
+
+GitHub Actions runs two jobs:
+
+1. The lint job runs flake8, `black --check`, and `isort --check-only`.
+2. The test job runs the Django test suite with coverage.
+
+The test job starts only after the lint job succeeds.
+The workflow requires at least 69 percent branch coverage and is defined in [`.github/workflows/lint_and_test.yml`](.github/workflows/lint_and_test.yml).
+
 ### Running with a WSGI Server
 
 **WSGI** (Web Server Gateway Interface) is a specification that defines a standard interface between web servers and Python web applications or frameworks.
@@ -132,6 +259,9 @@ the application can handle HTTP requests efficiently and reliably in a scalable 
 > `gunicorn` and `waitress` are similar tools and can be used for the same purpose,
 > but sometimes running `gunicorn` on windows results in problems that can be circumvented by using `waitress` instead.
 >
+> `gunicorn` is currently commented out in `requirements.txt` and is optional.
+> `waitress` is the currently active WSGI server dependency.
+>
 > See the following [quote](https://docs.gunicorn.org/en/stable/index.html) from the official gunicorn website:
 >> Gunicorn ‘Green Unicorn’ is a Python WSGI HTTP Server for UNIX.
 
@@ -143,7 +273,7 @@ This section will guide you through the process of providing an initial seed to 
 
 To initially seed the application you can run the management command `seed_db` to fill the database with some categories and testing products.
 
-In order to run that comand go the the directory, where your `manage.py` file is stored and run the following command:
+In order to run that command go to the directory where your `manage.py` file is stored and run the following command:
 
 ```bash
 python manage.py seed_db
@@ -178,5 +308,5 @@ docker run --rm -it -p 8000:8000 baby-tools-world:local
 In order to overwrite predefined environment configuration in the app, you can specify an `.env` file by adding the option to the command like below:
 
 ```bash
-docker run --rm -it -p 8000:8000 --env-file .env baby-tools-world:local
+docker run --rm -it -p 8000:8000 --env-file src/.env baby-tools-world:local
 ```

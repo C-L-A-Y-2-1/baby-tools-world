@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.db.models import Avg, Count
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from .forms import CommentForm
 from .models import Category, Comment, Product
@@ -16,7 +18,22 @@ def product_list(request, category_slug=None):
     return render(request, "products.html", {"categories": categories, "products": products})
 
 
-def product_detail(request, category_slug, pk):
+def product_detail(
+    request: HttpRequest,
+    category_slug: str,
+    pk: int,
+) -> HttpResponse:
+    """Display a product and process submitted reviews.
+
+    Args:
+        request: The incoming HTTP request.
+        category_slug: URL slug of the product category.
+        pk: Primary key of the requested product.
+
+    Returns:
+        The rendered product detail response.
+    """
+
     product = get_object_or_404(
         Product.objects.select_related("category").annotate(
             avg_rating=Avg("comments__rating"), total_ratings=Count("comments")
@@ -57,14 +74,17 @@ def product_detail(request, category_slug, pk):
                 comment.save()
                 messages.success(request, "Thank you for your rating.")
 
-            return redirect("product_detail", category_slug=category_slug, pk=product.pk)
+            url = reverse("product_detail", args=[category_slug, product.pk])
+            return redirect(f"{url}?submitted=1")
     else:
-        # Pre-fill form for authenticated user with existing comment (if any)
+        # Pre-fill the existing review unless it was just submitted.
         initial = {}
-        if request.user.is_authenticated:
+
+        if request.user.is_authenticated and request.GET.get("submitted") != "1":
             existing = product.comments.filter(user=request.user).first()
             if existing:
                 initial = {"rating": existing.rating, "text": existing.text}
+
         form = CommentForm(initial=initial)
 
     return render(
@@ -72,3 +92,8 @@ def product_detail(request, category_slug, pk):
         "product.html",
         {"product": product, "comments": comments, "related_products": related_products, "form": form},
     )
+
+
+def __str__(self) -> str:
+    """Return the tag name as its readable representation."""
+    return self.name
