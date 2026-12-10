@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.db.models import Avg, Count
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from .forms import CommentForm
 from .models import Category, Comment, Product
@@ -57,14 +58,17 @@ def product_detail(request, category_slug, pk):
                 comment.save()
                 messages.success(request, "Thank you for your rating.")
 
-            return redirect("product_detail", category_slug=category_slug, pk=product.pk)
+            url = reverse("product_detail", args=[category_slug, product.pk])
+            return redirect(f"{url}?submitted=1")
     else:
-        # Pre-fill form for authenticated user with existing comment (if any)
+        # Pre-fill the existing review unless it was just submitted.
         initial = {}
-        if request.user.is_authenticated:
+
+        if request.user.is_authenticated and request.GET.get("submitted") != "1":
             existing = product.comments.filter(user=request.user).first()
             if existing:
                 initial = {"rating": existing.rating, "text": existing.text}
+
         form = CommentForm(initial=initial)
 
     return render(
