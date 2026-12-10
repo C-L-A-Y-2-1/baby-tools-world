@@ -6,6 +6,50 @@ The project was developed for educational purposes only and therefore has no cla
 > [!NOTE]
 > This project assumes you already know the python programming language
 
+## Table of Contents
+
+- [Prerequisites](#prerequisites)
+- [Quickstart](#quickstart)
+- [Technology Stack](#technology-stack)
+- [Available Features](#available-features)
+- [Project Structure](#project-structure)
+- [Usage](#usage)
+- [Testing](#testing)
+- [Continuous Integration](#continuous-integration)
+- [Running with a WSGI Server](#running-with-a-wsgi-server)
+- [Seeding the application with data](#seeding-the-application-with-data)
+- [Containerization](#containerization)
+
+## Technology Stack
+
+| Area | Technology |
+| --- | --- |
+| Language | Python 3.12 |
+| Web framework | Django 6.0.2 |
+| Database | SQLite |
+| Templates | Django Template Language |
+| Authentication | Django authentication system |
+| Static files | Django and WhiteNoise |
+| Image handling | Pillow |
+| Environment variables | python-dotenv |
+| Testing | Django test runner and coverage |
+| Code quality | flake8, Black, and isort |
+| WSGI servers | Waitress and optional Gunicorn |
+| Containerization | Docker |
+| CI | GitHub Actions |
+
+## Available Features
+
+- Product lists with category filtering
+- Product detail pages with descriptions and images
+- Product tags with an empty-state message
+- Average ratings and rating counts
+- Authenticated and guest comments
+- Related products
+- User registration, login, and logout
+- Django administration for categories, products, tags, and comments
+- Database seeding for demonstration data
+
 ## Prerequisites
 
 To work with this repository, install:
@@ -83,6 +127,43 @@ The project is modularized into several apps:
 
 Each app has its own `models.py`, `views.py`, `urls.py`, and `admin.py` files to encapsulate its functionality.
 
+### Product Tags
+
+Products can be assigned one or more tags through the Django model `Product.tags`.
+The relationship uses Django's `ManyToManyField`, so a tag can be connected to multiple products and a product can have multiple tags.
+
+Tags are included on the product detail page below the rating summary.
+When tags are assigned, the page renders each tag name as a badge.
+When no tags are assigned, it displays `no tags available`.
+
+Tags can be created and assigned in the Django admin.
+The product admin also provides a filter for the `tags` field.
+
+### Review Submission
+
+The product detail page calculates and displays the average rating and the number of submitted comments.
+Authenticated users can update their existing comment and rating for a product.
+Guest users can submit a comment with a name and email address.
+
+After a successful submission, the view redirects with the `submitted=1` query parameter.
+This prevents the existing review of an authenticated user from being used as initial form data after the submission and leaves the rating and comment fields empty.
+
+### Migrations
+
+The tag functionality required model changes in `src/products/models.py`.
+The corresponding database migrations are stored in `src/products/migrations/`.
+
+After changing the models, create migrations and apply them with:
+
+```bash
+cd src
+python manage.py makemigrations
+python manage.py migrate
+```
+
+Migration files should be committed together with the model changes.
+Use `python manage.py makemigrations --check` to verify that no model changes are missing migrations.
+
 ## Usage
 
 In this section you can read about the project a bit more in detail.
@@ -155,6 +236,16 @@ To run the tests with the `django testrunner` you can use the following command:
 
 For more information about testing, refer to the testing documentation in this repository, see [testing documentation](./docs/testing.md)
 
+### Continuous Integration
+
+GitHub Actions runs two jobs:
+
+1. The lint job runs flake8, `black --check`, and `isort --check-only`.
+2. The test job runs the Django test suite with coverage.
+
+The test job starts only after the lint job succeeds.
+The workflow requires at least 69 percent branch coverage and is defined in [`.github/workflows/lint_and_test.yml`](.github/workflows/lint_and_test.yml).
+
 ### Running with a WSGI Server
 
 **WSGI** (Web Server Gateway Interface) is a specification that defines a standard interface between web servers and Python web applications or frameworks.
@@ -168,6 +259,9 @@ the application can handle HTTP requests efficiently and reliably in a scalable 
 > `gunicorn` and `waitress` are similar tools and can be used for the same purpose,
 > but sometimes running `gunicorn` on windows results in problems that can be circumvented by using `waitress` instead.
 >
+> `gunicorn` is currently commented out in `requirements.txt` and is optional.
+> `waitress` is the currently active WSGI server dependency.
+>
 > See the following [quote](https://docs.gunicorn.org/en/stable/index.html) from the official gunicorn website:
 >> Gunicorn ‘Green Unicorn’ is a Python WSGI HTTP Server for UNIX.
 
@@ -179,7 +273,7 @@ This section will guide you through the process of providing an initial seed to 
 
 To initially seed the application you can run the management command `seed_db` to fill the database with some categories and testing products.
 
-In order to run that comand go the the directory, where your `manage.py` file is stored and run the following command:
+In order to run that command go to the directory where your `manage.py` file is stored and run the following command:
 
 ```bash
 python manage.py seed_db
@@ -214,5 +308,5 @@ docker run --rm -it -p 8000:8000 baby-tools-world:local
 In order to overwrite predefined environment configuration in the app, you can specify an `.env` file by adding the option to the command like below:
 
 ```bash
-docker run --rm -it -p 8000:8000 --env-file .env baby-tools-world:local
+docker run --rm -it -p 8000:8000 --env-file src/.env baby-tools-world:local
 ```
