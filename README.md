@@ -310,3 +310,5 @@ In order to overwrite predefined environment configuration in the app, you can s
 ```bash
 docker run --rm -it -p 8000:8000 --env-file src/.env baby-tools-world:local
 ```
+
+For a step-by-step deployment on a Linux VM, see [VM Deployment](./docs/vm-deployment.md).
