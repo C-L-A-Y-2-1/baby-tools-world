@@ -75,6 +75,10 @@ cover/
 
 # Django stuff:
 
+# macOS system files
+.DS_Store
+**/.DS_Store
+
 # Flask stuff:
 instance/
 .webassets-cache
