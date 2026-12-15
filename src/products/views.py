@@ -94,6 +94,4 @@ def product_detail(
     )
 
 
-def __str__(self) -> str:
-    """Return the tag name as its readable representation."""
-    return self.name
+
