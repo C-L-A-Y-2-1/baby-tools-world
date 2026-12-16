@@ -1,5 +1,7 @@
 # VM Deployment
 
+- Cancel a running command: `Ctrl` + `C`
+
 This guide describes how to run Baby Tools World on a Linux VM as a Docker container.
 
 ## Prerequisites
@@ -54,7 +56,7 @@ docker info
 docker ps
 ```
 
-If Docker is not installed, install Docker for the VM's Linux distribution. The official Docker installation guide is available at https://docs.docker.com/engine/install/.
+If Docker is not installed, install Docker for the VM's Linux distribution. The official Docker installation guide is available at <https://docs.docker.com/engine/install/>.
 
 If Docker requires `sudo`, add the current user to the Docker group:
 
@@ -73,11 +75,11 @@ docker ps
 
 The most useful keyboard shortcuts are:
 
-- Execute a command: <kbd>Enter</kbd>
-- Copy selected text: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd>
-- Paste text: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>
-- Cancel a running command: <kbd>Ctrl</kbd> + <kbd>C</kbd>
-- Exit the SSH session: <kbd>Ctrl</kbd> + <kbd>D</kbd>
+- Execute a command: `Enter`
+- Copy selected text: `Ctrl` + `Shift` + `C`
+- Paste text: `Ctrl` + `Shift` + `V`
+- Cancel a running command: `Ctrl` + `C`
+- Exit the SSH session: `Ctrl` + `D`
 
 Some terminals also support copy and paste through the right-click menu.
 
@@ -126,8 +128,8 @@ Replace `192.0.2.10` with the VM's actual IP address.
 
 Save and close `nano`:
 
-- Save: <kbd>Ctrl</kbd> + <kbd>O</kbd>, then <kbd>Enter</kbd>
-- Exit: <kbd>Ctrl</kbd> + <kbd>X</kbd>
+- Save: `Ctrl` + `O`, then `Enter`
+- Exit: `Ctrl` + `X`
 
 Do not commit `src/.env` to Git.
 
