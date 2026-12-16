@@ -92,6 +92,3 @@ def product_detail(
         "product.html",
         {"product": product, "comments": comments, "related_products": related_products, "form": form},
     )
-
-
-

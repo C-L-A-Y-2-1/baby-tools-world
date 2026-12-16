@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from products.models import Category, Comment, Product
+from products.models import Category, Comment, Product, Tag
 
 User = get_user_model()
 
@@ -38,6 +38,20 @@ class ProductViewAndCommentFormTests(TestCase):
         # Context objects
         self.assertIn("form", resp.context)
         self.assertIn("comments", resp.context)
+
+    def test_product_detail_without_tags(self):
+        url = reverse("product_detail", args=[self.category.slug, self.product.pk])
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "no tags available")
+
+    def test_product_detail_with_tag(self):
+        tag = Tag.objects.create(name="BPA-free")
+        self.product.tags.add(tag)
+        url = reverse("product_detail", args=[self.category.slug, self.product.pk])
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "BPA-free")
 
     def test_authenticated_user_form_prefilled_with_existing_comment(self):
         # existing comment
