@@ -95,7 +95,7 @@ WSGI_APPLICATION = "btw_app.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": os.getenv("DB_PATH", str(BASE_DIR / "db.sqlite3")),
     }
 }
 
@@ -142,7 +142,7 @@ STATICFILES_DIRS = [BASE_DIR / "static"]  # if you have a 'static' folder for yo
 # Media files (User-uploaded files)
 # https://docs.djangoproject.com/en/6.0/topics/files/
 MEDIA_URL = "/media/"
-MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+MEDIA_ROOT = os.getenv("MEDIA_ROOT", str(BASE_DIR / "media"))
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/6.0/ref/settings/#default-auto-field

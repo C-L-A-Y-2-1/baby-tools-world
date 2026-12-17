@@ -220,17 +220,13 @@ docker exec baby-tools-world python manage.py shell -c "from products.models imp
 
 The result should show `4` categories and `15` products.
 
-## 11. Create a persistent database and media directory
+## 11. Create persistent database and media volumes
 
-The container's database and uploaded media can be lost when the container is removed. Create persistent directories and a database file on the VM:
+The container's database and uploaded media can be lost when the container is removed. Docker named volumes keep this data separate from the application container:
 
 ```bash
-sudo mkdir -p /opt/baby-tools-world/media
-sudo touch /opt/baby-tools-world/db.sqlite3
-sudo chown -R "$USER":"$USER" /opt/baby-tools-world
-sudo chmod 755 /opt/baby-tools-world
-sudo chmod 755 /opt/baby-tools-world/media
-sudo chmod 664 /opt/baby-tools-world/db.sqlite3
+docker volume create baby-tools-world-db
+docker volume create baby-tools-world-media
 ```
 
 Remove the existing container and start it with persistent volumes:
@@ -243,9 +239,16 @@ docker run -d \
   --restart unless-stopped \
   --env-file src/.env \
   -p 8000:8000 \
-  -v /opt/baby-tools-world/db.sqlite3:/app/src/db.sqlite3 \
-  -v /opt/baby-tools-world/media:/app/src/media \
+  -v baby-tools-world-db:/app/data \
+  -v baby-tools-world-media:/app/src/media \
   baby-tools-world:vm
+```
+
+The database path must be added to `src/.env` so Django uses the database volume:
+
+```text
+DB_PATH=/app/data/db.sqlite3
+MEDIA_ROOT=/app/src/media
 ```
 
 Run migrations and seed the persistent database:
@@ -326,8 +329,8 @@ docker run -d \
   --restart unless-stopped \
   --env-file src/.env \
   -p 8000:8000 \
-  -v /opt/baby-tools-world/db.sqlite3:/app/src/db.sqlite3 \
-  -v /opt/baby-tools-world/media:/app/src/media \
+  -v baby-tools-world-db:/app/data \
+  -v baby-tools-world-media:/app/src/media \
   baby-tools-world:vm
 docker exec baby-tools-world python manage.py migrate
 docker exec baby-tools-world python manage.py seed_db
